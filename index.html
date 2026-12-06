@@ -183,6 +183,8 @@ textarea{font:inherit;color:inherit;width:100%;background:#0006;border:1px solid
 #rito::before{content:"";position:absolute;inset:-60px;background:url(img/ordem.jpg) center/cover;filter:blur(28px) brightness(.5);animation:texto 5s ease forwards}
 #rito img{position:relative;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
 }
+#campos{display:grid;gap:14px}
+.ordem .porta form .discreto{background:none;border:0;box-shadow:none;font:400 13px "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none;color:var(--mudo);text-decoration:underline;text-underline-offset:3px;padding:4px}
 </style>
 </head>
 <body>
@@ -203,7 +205,16 @@ textarea{font:inherit;color:inherit;width:100%;background:#0006;border:1px solid
     <path d="M32 93q7-4 14 0t14 0 14 0 14 0" opacity=".6"/>
   </svg>
   <h1>Ordem do Teras</h1><p class="lema">Fraternitas, vino et seductio</p>
-  <form id="login"><button id="google" disabled>Entrar</button><div class="erro" id="erro" role="alert"></div></form>
+  <form id="login" novalidate>
+    <div id="campos">
+      <input id="usuario" placeholder="Usuário" aria-label="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+      <input id="senha" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password">
+      <input id="repete" type="password" placeholder="Repita a senha" aria-label="Repita a senha" autocomplete="new-password" hidden>
+    </div>
+    <button id="entrarBtn" disabled>Entrar</button>
+    <button type="button" id="alternar" class="discreto">Primeiro acesso? Criar senha</button>
+    <div class="erro" id="erro" role="alert"></div>
+  </form>
   <p class="aviso">Só entra quem é da Ordem.</p>
 </section>
 
