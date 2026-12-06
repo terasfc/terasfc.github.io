@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teras FC</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ef;--sup:#fff;--tx:#141614;--mudo:#6f736e;--linha:#dedcd5;--ac:#1f4d38}
+body.ordem{--bg:#0b0c0b;--sup:#121412;--tx:#e9e7e0;--mudo:#868a83;--linha:#272a26;--ac:#e9e7e0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#0b0c0b}
+body{background:var(--bg);color:var(--tx);font:15px/1.55 "Instrument Sans",system-ui,sans-serif;min-height:100vh;padding-bottom:48px;transition:background .4s,color .4s}
+main{max-width:720px;margin:auto;padding:0 20px}
+h1{font-size:34px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+h2{font-size:13px;font-weight:500;color:var(--mudo);margin:36px 0 12px}
+h3{font-size:19px;font-weight:600;letter-spacing:-.015em;margin:2px 0}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--linha);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+input,select{background:var(--sup);border:1px solid var(--linha);border-radius:6px;padding:10px 12px;width:100%}
+nav{display:flex;gap:24px}
+nav button{border:0;border-bottom:1px solid transparent;border-radius:0;padding:6px 0;color:var(--mudo)}
+nav button.on{background:none;color:var(--tx);border-bottom-color:var(--tx)}
+.topo{justify-content:center;padding:18px}
+header{padding:28px 0 24px}
+header .marca{width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:18px}
+.mudo{color:var(--mudo)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 12px}
+.carta{border:0;padding:0;text-align:left;border-radius:0}
+.carta .foto{aspect-ratio:4/5;width:100%;background:#e6e4dd;border-radius:4px;display:grid;place-items:center;font-size:44px;font-weight:500;letter-spacing:-.05em;color:#aaa89f;object-fit:cover;margin-bottom:9px;transition:background .2s,color .2s}
+.carta:hover .foto{background:var(--ac);color:#fff}
+.carta strong{display:block;font-weight:600}
+.carta small{display:block;color:var(--mudo);font-size:13px}
+dialog{margin:auto;background:var(--sup);color:var(--tx);border:1px solid var(--linha);border-radius:10px;padding:24px;width:min(340px,92vw)}
+dialog::backdrop{background:#000a}
+dialog .foto{width:72px;aspect-ratio:1;border-radius:50%;background:#e6e4dd;color:#8c8a82;display:grid;place-items:center;font-size:22px;object-fit:cover;margin-bottom:14px}
+.stats{display:flex;gap:28px;margin:18px 0;padding:14px 0;border-block:1px solid var(--linha);font-size:12px;color:var(--mudo)}
+.stats b{display:block;font-size:22px;font-weight:500;color:var(--tx)}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.porta{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.porta svg{width:150px;color:#e9e7e0}
+.porta h1,#dentro h1{font:400 30px/1.2 "Cormorant Garamond",serif;letter-spacing:.02em}
+.porta h1{margin:26px 0 4px}
+.porta .lema{font:italic 16px "Cormorant Garamond",serif;color:var(--mudo)}
+.porta form{width:min(260px,100%);margin-top:44px;display:grid;gap:14px}
+.porta input{background:none;border:0;border-bottom:1px solid var(--linha);border-radius:0;text-align:center;letter-spacing:.2em}
+.porta input::placeholder{letter-spacing:0}
+.box{border-top:1px solid var(--linha);padding:20px 0}
+.box>*+*{margin-top:6px}
+details.box{margin-top:8px}
+summary{cursor:pointer}
+.tag{font-size:12px;color:var(--mudo)}
+.tag.ex{border:1px dashed var(--linha);border-radius:4px;padding:0 6px}
+.preco{font-size:22px;font-weight:500}
+.rsvp{padding-top:6px}
+.rsvp button{font-size:13px;padding:5px 11px}
+#enquetes button{width:100%;text-align:left;margin-top:10px}
+.barra{height:2px;background:var(--linha);margin-top:4px}
+.barra i{display:block;height:100%;background:var(--tx)}
+a{color:inherit;text-underline-offset:3px}
+.aviso{font-size:12px;color:var(--mudo);text-align:center;margin-top:36px}
+.erro{color:#d98b7c;min-height:1.4em;font-size:13px}
+#rito{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+#rito img{width:min(100vw,100vh);opacity:0;animation:revela 5s ease forwards}
+#rito p{position:absolute;bottom:6vh;color:#e9e7e0;font:italic 19px "Cormorant Garamond",serif;opacity:0;animation:texto 5s ease forwards}
+@keyframes revela{0%{opacity:0;transform:scale(1.35);filter:blur(14px) brightness(.4)}35%{opacity:1;filter:blur(0) brightness(1)}82%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes texto{0%,35%{opacity:0}50%,80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#rito img{animation-name:texto;animation-duration:3s}}
+[hidden]{display:none!important}
+
+/* modo escuro da parte aberta */
+:root[data-tema="escuro"] body:not(.ordem){--bg:#0d120f;--sup:#151c17;--tx:#eceee8;--mudo:#8d968f;--linha:#28322b;--ac:#7fc79b}
+:root[data-tema="escuro"] .carta .foto,:root[data-tema="escuro"] dialog .foto{background:#18211b;color:#4d5e52}
+:root[data-tema="escuro"] .carta:hover .foto{background:#1f4d38;color:#fff}
+#modo{position:absolute;top:14px;right:14px;font-size:12px;padding:5px 10px;color:var(--mudo)}
+body.ordem #modo{display:none}
+.topo{padding-top:58px}
+/* assinatura do clube */
+.capa{text-align:center;padding:26px 0 38px}
+.capa .marca{width:190px;height:auto;border-radius:0;margin-bottom:22px;filter:drop-shadow(0 14px 22px #0004)}
+.nome{font:700 clamp(40px,13vw,62px)/1 "Bodoni Moda",serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.nome em{font-weight:500;color:var(--ac);letter-spacing:0}
+.sub{display:flex;align-items:center;gap:14px;max-width:340px;margin:14px auto 0;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.55em;color:var(--mudo)}
+.sub::before,.sub::after{content:"";flex:1;height:1px;background:var(--linha)}
+.sub::before{margin-right:0}.sub::after{margin-left:-.55em}
+/* a Ordem: salão à luz de velas, cores tiradas da arte */
+body.ordem{--bg:#0c0705;--sup:#1b100b;--tx:#efe2c6;--mudo:#a8906c;--linha:#c9964a33;--ac:#c9964a;--ouro:#d9a855;--vinho:#5c0f14;
+ background:radial-gradient(75% 38% at 50% 0%,#a5611f40,transparent),linear-gradient(90deg,#4a0b1099,transparent 16% 84%,#4a0b1099),#0c0705;background-attachment:fixed}
+html:has(body.ordem){background:#0c0705}
+.ordem .topo,.ordem #porta,.ordem #dentro>:not(#sair){position:relative;z-index:1}
+body.ordem{overflow-x:clip}
+html:has(body.ordem){overflow-x:clip}
+.box:has(.selo) h3{padding-right:62px}
+#clima{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
+.ordem #clima{display:block}
+#clima::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 28% at 0% 62%,#e08a2a30,transparent),radial-gradient(40% 28% at 100% 38%,#e08a2a30,transparent);animation:vela 3.7s steps(14) infinite alternate}
+#clima::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #000c}
+#clima i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;background:#ffb454;box-shadow:0 0 7px 1px #ff8a1f;opacity:0;animation:brasa linear infinite}
+@keyframes vela{0%{opacity:.65}30%{opacity:1}55%{opacity:.75}80%{opacity:.95}100%{opacity:.7}}
+@keyframes brasa{10%{opacity:.8}70%{opacity:.35}100%{transform:translate(var(--dx),-85vh);opacity:0}}
+.porta svg{color:var(--ouro);filter:drop-shadow(0 0 8px #e0902f88);animation:vela 4.3s steps(16) infinite alternate}
+.porta svg .raios{opacity:.45;transform-origin:60px 66px}
+.porta h1,#dentro h1{font:600 28px/1.25 "Cinzel",serif;letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(100deg,#9c7032 20%,#f6dda0 45%,#b98a43 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:reflexo 7s ease-in-out infinite alternate}
+@keyframes reflexo{from{background-position:100% 0}to{background-position:0 0}}
+#dentro header{text-align:center;padding-bottom:14px}
+.divisa{display:flex;align-items:center;gap:12px;max-width:260px;margin:14px auto 0;color:var(--ouro)}
+.divisa::before,.divisa::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+.divisa::after{transform:scaleX(-1)}
+.divisa svg{width:22px;height:22px}
+#saudacao{font:italic 17px "Cormorant Garamond",serif;color:var(--mudo);margin-top:10px}
+#dentro>.linha,#abas{justify-content:center}
+.porta .lema{color:var(--mudo)}
+.ordem button{border-color:#c9964a55;border-radius:3px}
+.ordem nav button{border:0;border-radius:0}
+.ordem button.on,.ordem .porta form button{background:linear-gradient(#7d161d,#4c0a0f);border-color:var(--ouro);color:#f8e7bd}
+.ordem .porta form button{font:600 13px "Cinzel",serif;letter-spacing:.18em;text-transform:uppercase;padding:12px}
+.ordem nav button.on{background:none;box-shadow:inset 0 -1px var(--ouro)}
+.ordem nav button{font:600 13px "Cinzel",serif;letter-spacing:.12em;text-transform:uppercase}
+.ordem h2{font:600 13px "Cinzel",serif;text-transform:uppercase;letter-spacing:.24em;color:var(--ouro);text-align:center}
+.ordem .box{position:relative;background:linear-gradient(165deg,#22140d,#130b08);border:1px solid var(--linha);border-radius:3px;padding:20px;margin-bottom:14px;box-shadow:0 14px 28px #0008}
+.ordem .box::before{content:"";position:absolute;inset:4px;pointer-events:none;--c:linear-gradient(#d9a855,#d9a855);
+ background:var(--c) 0 0/14px 1px,var(--c) 0 0/1px 14px,var(--c) 100% 0/14px 1px,var(--c) 100% 0/1px 14px,var(--c) 0 100%/14px 1px,var(--c) 0 100%/1px 14px,var(--c) 100% 100%/14px 1px,var(--c) 100% 100%/1px 14px;background-repeat:no-repeat}
+.ordem .box .tag:first-child{color:var(--ouro);text-transform:uppercase;letter-spacing:.2em;font-size:11px}
+.ordem h3,.ordem summary{font:600 18px "Cinzel",serif;letter-spacing:.03em}
+.ordem summary{font-size:14px}
+.ordem .alerta{color:#f0a64a;font-weight:600}
+.ordem .preco{color:#f6dda0}
+.ordem .barra{height:3px}
+.ordem .barra i{background:linear-gradient(90deg,#7d161d,#d9a855)}
+.ordem input,.ordem select{background:#0006;border-radius:3px}
+.ordem .porta input{background:none;border-radius:0}
+.selo{position:absolute;top:14px;right:14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:600 9px "Cinzel",serif;letter-spacing:.08em;text-transform:uppercase;color:#f3d9a4;background:radial-gradient(circle at 35% 30%,#a8262e,#5c0f14 70%);box-shadow:0 0 0 3px #5c0f14,inset 0 0 0 4px #0003,0 5px 10px #000a;transform:rotate(-12deg);animation:carimbo .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes carimbo{from{transform:scale(2.2) rotate(10deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#clima i{display:none}#clima::before,.porta svg,.porta h1,#dentro h1,.selo{animation:none}}
+#sair{position:absolute;top:14px;right:14px;font-size:12px;padding:5px 12px;z-index:2}
+/* elenco */
+.carta{animation:sobe .5s ease backwards;animation-delay:calc(var(--n)*45ms);transition:transform .2s}
+.carta:hover{transform:translateY(-4px)}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}}
+.moldura{display:block;position:relative;margin-bottom:9px}
+.moldura .foto{display:grid;margin:0}
+.camisa{position:absolute;left:10px;bottom:4px;font:italic 500 34px "Bodoni Moda",serif;color:var(--ac)}
+.carta:hover .camisa{color:#fff}
+.faixa{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:600}
+.passar{display:flex;justify-content:space-between;margin-top:18px}
+/* próximo rolê e ranking */
+#proximo{text-align:center;margin-top:22px;padding:18px;border-block:1px solid var(--linha)}
+#proximo small{display:block;color:var(--mudo);text-transform:uppercase;letter-spacing:.2em;font-size:11px}
+#proximo .num{font:600 52px/1.1 "Cinzel",serif;color:#f6dda0;text-shadow:0 0 22px #e0902f66}
+#proximo h3{margin:8px 0}
+.rostos{display:flex;justify-content:center}
+.rostos .rosto{margin-left:-6px}
+.rosto{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;flex:none;background:#2a180f;border:1px solid #d9a855;font:600 12px "Cinzel",serif;color:#f6dda0}
+.centro{justify-content:center}
+#meusGols{margin-top:14px}
+#meusGols button{width:42px}
+#tabela{list-style:none;margin-top:16px}
+#tabela li{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--linha)}
+#tabela li.eu{background:#c9964a14}
+#tabela em{width:20px;font:600 14px "Cinzel",serif;color:var(--mudo)}
+#tabela span:not(.rosto){flex:1}
+#tabela u{margin-top:5px}
+#tabela i{display:block;height:100%;background:linear-gradient(90deg,#7d161d,#d9a855)}
+#tabela b{font:600 20px "Cinzel",serif}
+#tabela .lider{background:linear-gradient(90deg,#5c0f1488,transparent)}
+#tabela .lider em,#tabela .lider b{color:#f6dda0}
+@media(prefers-reduced-motion:reduce){.carta{animation:none}}
+dialog h2{font-size:26px;font-weight:600;color:var(--tx);margin:0;letter-spacing:-.02em}
+textarea{font:inherit;color:inherit;width:100%;background:#0006;border:1px solid var(--linha);border-radius:3px;padding:10px 12px;resize:vertical}
+#editar input{margin-top:4px}
+#abas{gap:16px;flex-wrap:wrap}
+.desc{margin-top:14px;white-space:pre-line;overflow-wrap:anywhere}
+.links{display:flex;gap:8px;margin-top:18px}
+.botao{flex:1;text-align:center;text-decoration:none;padding:10px;border-radius:6px;background:var(--ac);color:var(--bg)}
+#rito picture{display:contents}
+#rito source{display:none}
+#rito p{text-shadow:0 1px 8px #000,0 0 3px #000}
+@media(orientation:landscape){#rito img{width:100vw;height:100vh;height:100dvh;object-fit:cover}#rito p{bottom:1.5vh}}
+/* tela em pé: a arte é quadrada, então o resto é preenchido por ela mesma, desfocada */
+@media(orientation:portrait){
+#rito::before{content:"";position:absolute;inset:-60px;background:url(img/ordem.jpg) center/cover;filter:blur(28px) brightness(.5);animation:texto 5s ease forwards}
+#rito img{position:relative;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+}
+</style>
+</head>
+<body>
+<button id="modo" type="button"></button>
+<nav class="topo"><button id="bPub" class="on">Elenco</button><button id="bOrd">A Ordem</button></nav>
+<div id="clima" aria-hidden="true"></div>
+<main>
+<section id="pub">
+  <header class="capa"><img class="marca" src="img/escudo.png" alt="Escudo do Teras FC"><h1 class="nome">Teras <em>FC</em></h1><p class="sub">Pantanal</p></header>
+  <div class="grid" id="elenco"></div>
+</section>
+
+<section id="porta" class="porta" hidden>
+  <svg viewBox="0 0 120 112" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cuia de chimarrão dentro de um triângulo">
+    <path class="raios" d="M60 2v-0M22 30 10 22M98 30l12-8M34 13 27 2M86 13l7-11M13 54 1 50M107 54l12-4"/>
+    <path d="M60 6 114 100H6Z"/>
+    <path d="M49 54h22M50 54c3 8 3 11 0 17-3 8 2 15 10 15s13-7 10-15c-3-6-3-9 0-17M63 54l9-17h6"/>
+    <path d="M32 93q7-4 14 0t14 0 14 0 14 0" opacity=".6"/>
+  </svg>
+  <h1>Ordem do Teras</h1><p class="lema">Fraternitas, vino et seductio</p>
+  <form id="login"><button id="google" disabled>Entrar</button><div class="erro" id="erro" role="alert"></div></form>
+  <p class="aviso">Só entra quem é da Ordem.</p>
+</section>
+
+<section id="dentro" hidden>
+  <button id="sair" type="button">Sair</button>
+  <header><h1>Ordem do Teras</h1><div class="divisa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg></div><p id="saudacao"></p></header>
+  <div class="linha" hidden><select id="eu" aria-label="Quem é você"></select></div>
+  <div id="proximo"></div>
+  <nav id="abas" style="margin:24px 0 20px"><button data-a="roles" class="on">Rolês</button><button data-a="voto">Votação</button><button data-a="rank">Ranking</button><button data-a="meu">Meu perfil</button></nav>
+
+  <div id="roles">
+    <div class="linha"><select id="fCidade" style="flex:1" aria-label="Cidade"></select><select id="fMes" style="flex:1" aria-label="Mês"></select></div>
+    <h2>Agenda</h2><div id="lista"></div>
+    <details class="box"><summary>+ Adicionar rolê</summary>
+      <form id="novo" style="display:grid;gap:8px;margin-top:10px">
+        <input name="nome" placeholder="Nome da festa" required>
+        <select name="cidade"><option>São Paulo</option><option>Campinas</option><option>Litoral</option></select>
+        <label class="mudo">Data da festa<input name="data" type="date"></label>
+        <label class="mudo">Abertura das vendas<input name="venda" type="date"></label>
+        <input name="link" type="url" placeholder="Link do Instagram ou do ingresso">
+        <button class="on">Salvar</button>
+      </form>
+    </details>
+  </div>
+
+  <div id="radar" hidden><h2>Achados para aprovar</h2><div id="sug"></div></div>
+
+  <div id="voto" hidden><h2>Votação</h2><div id="enquetes"></div>
+    <details class="box"><summary>+ Criar votação</summary>
+      <form id="novaEnq" style="display:grid;gap:8px;margin-top:10px">
+        <input name="p" placeholder="Pergunta" required>
+        <input name="o" placeholder="Opções separadas por vírgula" required>
+        <button class="on">Criar</button>
+      </form>
+    </details>
+  </div>
+  <div id="rank" hidden><h2 id="rankTit"></h2>
+    <div class="linha centro" id="modoRank"><button class="on" data-m="roles">Rolês</button><button data-m="gols">Gols</button></div>
+    <div class="linha centro" id="meusGols" hidden><button data-g="-1" aria-label="Tirar um gol">−</button><span id="golsTxt"></span><button data-g="1" aria-label="Somar um gol">+</button></div>
+    <ol id="tabela"></ol>
+    <p class="aviso" id="regra"></p>
+  </div>
+  <div id="meu" hidden><h2>Meu perfil</h2>
+    <form id="editar" style="display:grid;gap:12px">
+      <label class="mudo">Nome ou apelido<input name="nome" maxlength="30" required></label>
+      <label class="mudo">Posição (opcional)<input name="pos" maxlength="40"></label>
+      <label class="mudo">Descrição (opcional)<textarea name="desc" rows="3" maxlength="200"></textarea></label>
+      <label class="mudo">Instagram (opcional)<input name="insta" placeholder="@usuario"></label>
+      <label class="mudo">WhatsApp com DDD (opcional)<input name="zap" inputmode="tel"></label>
+      <label class="mudo">Foto (opcional)<input name="arquivo" type="file" accept="image/*"></label>
+      <button class="on">Salvar</button><div class="mudo" id="salvo" role="status"></div>
+    </form>
+  </div>
+  <p class="aviso">Confirme datas e locais na página oficial de cada rolê.</p>
+</section>
+</main>
+<dialog id="perfil"></dialog>
+<div id="rito" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// Troque aqui pelos dados reais: nome, posição, nota, Instagram (sem @), WhatsApp (55+DDD+número) e foto.
+const MEMBROS=[
+ ["Tera 01","O Capitão",94],["Tera 02","O Assador",91],["Tera 03","O Mateiro",89],["Tera 04","O Atrasado",88],
+ ["Tera 05","O DJ",90],["Tera 06","O Sumido",85],["Tera 07","O Galã",92],["Tera 08","O Motorista",87],
+ ["Tera 09","O Filósofo",86],["Tera 10","O Camisa 10",93],["Tera 11","O Reforço",84]
+].map(([nome,pos,nota])=>({nome,pos,nota,insta:"",zap:"",foto:""}));
+
+const BASE=[
+ {id:"prima",nome:"Primavera Sound",cidade:"São Paulo",data:"2026-12-05",local:"Interlagos · 5 e 6/12",link:"https://lp.ingresse.com/"},
+ {id:"psico",nome:"Mundo Psicodélico Festival",cidade:"São Paulo",data:"2026-12-19",local:"Estádio do Canindé",link:"https://www.ingresse.com/mundo-psicodelico-sao-paulo/"},
+ {id:"xmas",nome:"SP Christmas",cidade:"São Paulo",data:"2026-12-24",local:"Sonora Garden · 22h",link:"https://topingressos.com.br/natal-sao-paulo-ingressos/"},
+ {id:"control",nome:"Control",cidade:"São Paulo",data:"",venda:"",local:"Data a confirmar"}
+
+];
+const RADAR=[];
+let S={eu:0,novos:[],vai:{},ocultos:[],enq:[],gols:{},perfis:{},lideres:[]};
+const salvar=()=>{};
+// preenchido pelo nuvem.js
+let gravar=async()=>{throw new Error("sem conexão")};
+const falhou=()=>alert("Não consegui salvar. Confira a internet e tente de novo.");
+const avatar=m=>m.foto?`<img class="foto" src="${esc(m.foto)}" alt="">`:`<div class="foto">${esc(m.nome.slice(-2))}</div>`;
+const desenharElenco=()=>$("#elenco").innerHTML=MEMBROS.map((m,i)=>`<button class="carta" data-i="${i}" style="--n:${i}"><span class="moldura">${avatar(m)}<span class="camisa">${i+1}</span></span><strong>${esc(m.nome)}</strong><small>${esc(m.pos)}</small></button>`).join("");
+function perfil(i){
+  i=(i+MEMBROS.length)%MEMBROS.length;const m=MEMBROS[i];
+  const contato=(tem,url,rotulo)=>tem?`<a class="botao" href="${url}" target="_blank" rel="noopener">${rotulo}</a>`:"";
+  const links=contato(m.zap,"https://wa.me/"+encodeURIComponent(m.zap),"WhatsApp")+contato(m.insta,"https://instagram.com/"+encodeURIComponent(m.insta),"Instagram");
+  $("#perfil").innerHTML=`${avatar(m)}<h2>${esc(m.nome)}</h2>${m.pos?`<p class="mudo">${esc(m.pos)}</p>`:""}${m.desc?`<p class="desc">${esc(m.desc)}</p>`:""}${links?`<div class="links">${links}</div>`:""}
+  <div class="passar"><button type="button" data-p="${i-1}" aria-label="Anterior">←</button><form method="dialog"><button>Fechar</button></form><button type="button" data-p="${i+1}" aria-label="Próximo">→</button></div>`;
+  if(!$("#perfil").open)$("#perfil").showModal();
+}
+$("#elenco").onclick=e=>{const c=e.target.closest("[data-i]");if(c)perfil(+c.dataset.i)};
+$("#perfil").onclick=e=>{const p=e.target.dataset.p;if(p!==undefined)perfil(+p)};
+
+function tema(t){document.documentElement.dataset.tema=t;$("#modo").textContent=t==="escuro"?"Modo claro":"Modo escuro"}
+let t0;try{t0=localStorage.getItem("teras-tema")}catch(e){}
+tema(t0||(matchMedia("(prefers-color-scheme:dark)").matches?"escuro":"claro"));
+$("#modo").onclick=()=>{const t=document.documentElement.dataset.tema==="escuro"?"claro":"escuro";tema(t);try{localStorage.setItem("teras-tema",t)}catch(e){}};
+let dentro=false,fim;
+function entrar(){clearTimeout(fim);$("#rito").hidden=true;$("#rito").innerHTML="";dentro=true;tela(true)}
+function rito(){const r=$("#rito");r.innerHTML='<picture><source media="(orientation:landscape)" srcset="img/ordem-larga.jpg"><img src="img/ordem.jpg" alt="Sagrada Ordem do Teras"></picture><p>Bem-vindo, irmão.</p>';r.hidden=false;
+  r.onclick=entrar;fim=setTimeout(entrar,matchMedia("(prefers-reduced-motion:reduce)").matches?3000:5000)}
+function tela(ordem){
+  $("#pub").hidden=ordem;$("#porta").hidden=!ordem||dentro;$("#dentro").hidden=!ordem||!dentro;
+  $("#bPub").classList.toggle("on",!ordem);$("#bOrd").classList.toggle("on",ordem);
+  document.body.classList.toggle("ordem",ordem);scrollTo(0,0);
+}
+$("#bPub").onclick=()=>tela(false);$("#bOrd").onclick=()=>tela(true);
+$("#abas").onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+  for(const b of $("#abas").children){b.classList.toggle("on",b===e.target);$("#"+b.dataset.a).hidden=b.dataset.a!==a}};
+
+$("#eu").innerHTML=MEMBROS.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join("");
+$("#eu").value=S.eu;
+
+const dt=d=>d?new Date(d+"T12:00"):null;
+const fmt=d=>d?dt(d).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}):"a definir";
+const mes=d=>d?dt(d).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"sem data";
+const hoje=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+function faltam(d,rot){if(!d)return"";const n=Math.round((dt(d)-hoje())/864e5);return n<0?"":n===0?`${rot} hoje`:`${rot} em ${n} dia${n>1?"s":""}`}
+function grafico(p){const min=Math.min(...p),max=Math.max(...p);
+  return `<svg width="110" height="32" viewBox="0 0 110 32" role="img" aria-label="Histórico de preço"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${p.map((v,i)=>`${i*26+3},${29-(v-min)/(max-min||1)*26}`).join(" ")}"/></svg>`}
+
+const todos=()=>BASE.concat(S.novos);
+function opcoes(sel,rot,vals){const v=sel.value;sel.innerHTML=`<option value="">${rot}</option>`+[...new Set(vals)].map(x=>`<option>${esc(x)}</option>`).join("");sel.value=v}
+for(let i=0;i<22;i++){const b=document.createElement("i");b.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s;--dx:${Math.random()*80-40}px`;$("#clima").append(b)}
+let modoRank="roles";
+const rostos=ids=>ids.map(k=>MEMBROS[k].foto?`<img class="rosto" src="${esc(MEMBROS[k].foto)}" alt="${esc(MEMBROS[k].nome)}">`:`<span class="rosto" title="${esc(MEMBROS[k].nome)}">${+k+1}</span>`).join("");
+function extras(){
+  const agora=hoje(),chave=`${agora.getFullYear()}-${agora.getMonth()+1}`;
+  const prox=todos().filter(r=>r.data&&dt(r.data)>=agora).sort((a,b)=>a.data.localeCompare(b.data))[0];
+  if(prox){const n=Math.round((dt(prox.data)-agora)/864e5),v=S.vai[prox.id]||{},conf=Object.keys(v).filter(k=>v[k]==="Vou"||v[k]==="Comprei");
+    $("#proximo").innerHTML=`<small>Próximo rolê</small><div class="num">${n||"Hoje"}</div>${n?`<small>dia${n>1?"s":""}</small>`:""}<h3>${esc(prox.nome)}</h3><div class="rostos">${conf.length?rostos(conf):'<small>Ninguém confirmou ainda</small>'}</div>`}
+  else $("#proximo").innerHTML="";
+  const gols=(S.gols??={})[chave]??={};
+  const doMes=todos().filter(r=>r.data&&dt(r.data)<=agora&&dt(r.data).getMonth()===agora.getMonth()&&dt(r.data).getFullYear()===agora.getFullYear());
+  // o "C" vai para quem lidera os rolês do mês (empatou, todos levam)
+  if(dentro){const idas=MEMBROS.map((m,k)=>doMes.filter(r=>["Vou","Comprei"].includes(S.vai[r.id]?.[k])).length),topo=Math.max(...idas);
+    const novos=idas.flatMap((n,k)=>topo&&n===topo?[k]:[]);
+    if(String(novos)!==String(S.lideres)){S.lideres=novos;gravar("lideres",chave,novos).catch(()=>{})}}
+  document.querySelectorAll("#elenco .carta").forEach((c,k)=>{c.querySelector(".faixa")?.remove();
+    if(S.lideres.includes(k))c.querySelector(".moldura").insertAdjacentHTML("beforeend",'<span class="faixa" title="Líder de rolês do mês">C</span>')});
+  const pontos=MEMBROS.map((m,k)=>({k,m,n:modoRank==="gols"?gols[k]||0:doMes.filter(r=>["Vou","Comprei"].includes(S.vai[r.id]?.[k])).length})).sort((a,b)=>b.n-a.n||a.k-b.k);
+  const max=pontos[0].n||1;
+  $("#rankTit").textContent="Ranking de "+agora.toLocaleDateString("pt-BR",{month:"long"});
+  $("#tabela").innerHTML=pontos.map((x,p)=>`<li class="${x.n&&x.n===pontos[0].n?"lider":""}${x.k===S.eu?" eu":""}"><em>${p+1}</em>${rostos([x.k])}<span>${esc(x.m.nome)}<u><i style="width:${x.n/max*100}%"></i></u></span><b>${x.n}</b></li>`).join("");
+  $("#meusGols").hidden=modoRank!=="gols";$("#golsTxt").textContent=`Meus gols: ${gols[S.eu]||0}`;
+  $("#regra").textContent=modoRank==="gols"?"Cada um marca os próprios gols. Só o número, sem nomes. Zera a cada mês.":"Conta os rolês do mês, já na data, marcados com Vou ou Comprei.";
+  $("#meusGols").onclick=e=>{const g=+e.target.dataset.g;if(!g)return;gols[S.eu]=Math.max(0,(gols[S.eu]||0)+g);extras();gravar("gol",chave,gols[S.eu]).catch(falhou)};
+}
+$("#modoRank").onclick=e=>{const m=e.target.dataset.m;if(!m)return;modoRank=m;for(const x of $("#modoRank").children)x.classList.toggle("on",x===e.target);extras()};
+function desenhar(){
+  extras();
+  const h=new Date().getHours();
+  $("#saudacao").textContent=`${h<5||h>=18?"Boa noite":h<12?"Bom dia":"Boa tarde"}, irmão ${MEMBROS[S.eu].nome}.`;
+  opcoes($("#fCidade"),"Todas as cidades",todos().map(r=>r.cidade));
+  const ord=todos().sort((a,b)=>(a.data||"9").localeCompare(b.data||"9"));
+  opcoes($("#fMes"),"Todos os meses",ord.map(r=>mes(r.data)));
+  const f=ord.filter(r=>(!$("#fCidade").value||r.cidade===$("#fCidade").value)&&(!$("#fMes").value||mes(r.data)===$("#fMes").value));
+  $("#lista").innerHTML=f.map(r=>{
+    const v=S.vai[r.id]||{};
+    const quem=["Vou","Comprei","Talvez","Não vou"].map(o=>{const n=Object.keys(v).filter(k=>v[k]===o).map(k=>MEMBROS[k].nome);return n.length?`${o}: ${esc(n.join(", "))}`:""}).filter(Boolean).join(" · ");
+    const preco=r.precos?`<div class="linha"><span class="preco">R$ ${r.precos.at(-1)}</span>${grafico(r.precos)}<span class="tag ex">cotação de exemplo</span></div>`:`<div class="mudo">Sem cotação ainda</div>`;
+    const alerta=[faltam(r.venda,"Vendas abrem"),faltam(r.data,"Festa")].filter(Boolean).join(" · ");
+    return `<article class="box" data-id="${esc(r.id)}" data-cidade="${esc(r.cidade)}">${v[S.eu]==="Comprei"?'<span class="selo">Pago</span>':""}<div class="linha"><span class="tag">${esc(r.cidade)}</span>${r.ex?'<span class="tag ex">exemplo</span>':""}</div>
+    <h3>${esc(r.nome)}</h3><div class="mudo">${fmt(r.data)}${r.local?" · "+esc(r.local):""}${r.venda?" · vendas: "+fmt(r.venda):""}</div>
+    ${alerta?`<div class="alerta">${alerta}</div>`:""}${preco}
+    ${/^https?:\/\//.test(r.link||"")?`<a href="${esc(r.link)}" target="_blank" rel="noopener">Ver página</a>`:""}
+    <div class="linha rsvp" style="margin-top:8px">${["Vou","Talvez","Não vou","Comprei"].map(o=>`<button class="${v[S.eu]===o?"on":""}">${o}</button>`).join("")}</div>
+    <div class="mudo" style="font-size:13px;margin-top:6px">${quem}</div></article>`}).join("")||'<p class="mudo">Nenhum rolê com esse filtro.</p>';
+  const s=RADAR.filter(r=>!S.ocultos.includes(r.id));
+  $("#sug").innerHTML=s.map(r=>`<div class="box" data-id="${r.id}" data-cidade="${r.cidade}"><span class="tag ex">exemplo</span><h3>${r.nome}</h3><div class="mudo">${r.cidade} · ${fmt(r.data)} · ${r.motivo}</div><div class="linha" style="margin-top:8px"><button class="on" data-x="1">Colocar na agenda</button><button data-x="0">Descartar</button></div></div>`).join("")||'<p class="mudo">Nada novo no radar.</p>';
+  $("#enquetes").innerHTML=S.enq.map((q,i)=>{const tot=Object.keys(q.v).length;return `<div class="box" data-q="${i}"><h3>${esc(q.p)}</h3>${q.o.map((o,j)=>{const n=Object.values(q.v).filter(x=>x===j).length;return `<button data-o="${j}" class="${q.v[S.eu]===j?"on":""}">${esc(o)} · ${n}</button><div class="barra"><i style="width:${tot?n/tot*100:0}%"></i></div>`}).join("")}</div>`}).join("");
+}
+$("#fCidade").onchange=$("#fMes").onchange=desenhar;
+$("#lista").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const id=e.target.closest("article").dataset.id,v=S.vai[id]??={},o=e.target.textContent;
+  v[S.eu]===o?delete v[S.eu]:v[S.eu]=o;desenhar();gravar("presenca",id,v[S.eu]||null).catch(falhou)};
+$("#sug").onclick=e=>{const x=e.target.dataset.x;if(x===undefined)return;const id=e.target.closest(".box").dataset.id;
+  S.ocultos.push(id);if(x==="1")S.novos.push(RADAR.find(r=>r.id===id));salvar();desenhar()};
+$("#enquetes").onclick=e=>{const o=e.target.dataset.o;if(o===undefined)return;const q=S.enq[e.target.closest(".box").dataset.q];q.v[S.eu]=+o;desenhar();gravar("voto",q.id,+o).catch(falhou)};
+$("#novo").onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+  gravar("role",d).then(()=>{f.reset();f.closest("details").open=false;$("#fCidade").value=$("#fMes").value="";desenhar()}).catch(falhou)};
+$("#novaEnq").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),o=f.get("o").split(",").map(x=>x.trim()).filter(Boolean);
+  if(o.length<2)return alert("Coloque pelo menos duas opções, separadas por vírgula.");
+  const form=e.target;gravar("enquete",{p:f.get("p"),o,v:{}}).then(()=>{form.reset();form.closest("details").open=false}).catch(falhou)};
+const ORIGINAIS=MEMBROS.map(m=>({...m}));
+S.perfis??={};
+const aplicar=()=>{MEMBROS.forEach((m,i)=>Object.assign(m,ORIGINAIS[i],S.perfis[i]));desenharElenco();
+  $("#eu").innerHTML=MEMBROS.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join("");$("#eu").value=S.eu};
+function preencher(){const f=$("#editar"),m=MEMBROS[S.eu];f.reset();for(const c of ["nome","pos","desc","insta","zap"])f.elements[c].value=m[c]||"";$("#salvo").textContent=""}
+const encolher=arq=>new Promise((ok,erro)=>{const img=new Image(),u=URL.createObjectURL(arq);
+  img.onload=()=>{const c=document.createElement("canvas");c.width=400;c.height=500;const k=Math.max(400/img.width,500/img.height);
+    c.getContext("2d").drawImage(img,(400-img.width*k)/2,(500-img.height*k)/2,img.width*k,img.height*k);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.78))};
+  img.onerror=erro;img.src=u});
+$("#editar").onsubmit=async e=>{e.preventDefault();const f=e.target,eu=S.eu,v=c=>f.elements[c].value.trim();
+  let zap=v("zap").replace(/\D/g,"");if(zap.length===10||zap.length===11)zap="55"+zap;
+  const d={...S.perfis[eu],nome:v("nome")||ORIGINAIS[eu].nome,pos:v("pos"),desc:v("desc"),insta:v("insta").replace(/^.*instagram\.com\//i,"").replace(/^@/,"").split(/[/?]/)[0],zap};
+  const arq=f.elements.arquivo.files[0];
+  if(arq)try{d.foto=await encolher(arq)}catch(x){$("#salvo").textContent="Não consegui abrir essa foto. Tente um JPG ou PNG.";return}
+  $("#salvo").textContent="Salvando…";
+  try{await gravar("perfil",eu,d)}catch(x){$("#salvo").textContent="Não consegui salvar. Tente de novo.";return}
+  S.perfis[eu]=d;aplicar();preencher();desenhar();$("#salvo").textContent="Salvo."};
+aplicar();preencher();
+desenhar();
+</script>
+<script type="module" src="nuvem.js"></script>
+</body>
+</html>
