@@ -60,7 +60,7 @@ $("#login").onsubmit=async e=>{
   const dizer=t=>$("#erro").textContent=t;
   let user;
   const nome=$("#usuario").value.trim().toLowerCase(),senha=$("#senha").value;
-  if(!/^[a-z0-9_-]{3,20}$/.test(nome))return dizer("Usuário: de 3 a 20 letras ou números, sem espaço nem acento.");
+  if(!/^[a-z0-9_-]{2,20}$/.test(nome))return dizer("Usuário: de 2 a 20 letras ou números, sem espaço nem acento.");
   if(senha.length<6)return dizer("A senha precisa de pelo menos 6 caracteres.");
   if(criando&&senha!==$("#repete").value)return dizer("As senhas não são iguais.");
   ocupado=botao.disabled=true;
