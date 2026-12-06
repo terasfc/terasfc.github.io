@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,deleteUser,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,deleteUser,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteField,onSnapshot} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 // Identifica o projeto; não é senha. Quem protege os dados são o login e as regras do Firestore.
@@ -11,7 +11,8 @@ const app=initializeApp({
   messagingSenderId:"352092761339",
   appId:"1:352092761339:web:37e7e295cf6de96702d45e"
 });
-const auth=getAuth(app),db=getFirestore(app);
+// o login não fica guardado no aparelho: fechou ou recarregou a página, pede usuário e senha de novo
+const auth=initializeAuth(app,{persistence:inMemoryPersistence}),db=getFirestore(app);
 const mesAtual=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}`};
 const redesenhar=()=>{aplicar();desenhar()};
 
@@ -39,17 +40,13 @@ const nomeDe=u=>u.email.split("@")[0];
 const botao=$("#entrarBtn"),alternar=$("#alternar");
 let criando=false,ocupado=false;
 function formulario(){
-  const u=auth.currentUser;
-  $("#campos").hidden=!!u;
   $("#repete").hidden=!criando;
   $("#senha").autocomplete=criando?"new-password":"current-password";
-  botao.textContent=u?`Continuar como ${nomeDe(u)}`:criando?"Criar senha":"Entrar";
-  alternar.textContent=u?"Usar outro usuário":criando?"Já tenho senha":"Primeiro acesso? Criar senha";
+  botao.textContent=criando?"Criar senha":"Entrar";
+  alternar.textContent=criando?"Já tenho senha":"Primeiro acesso? Criar senha";
 }
 const limpar=()=>{$("#senha").value=$("#repete").value=""};
-alternar.onclick=async()=>{$("#erro").textContent="";limpar();
-  if(auth.currentUser)await signOut(auth);else criando=!criando;
-  formulario()};
+alternar.onclick=()=>{$("#erro").textContent="";limpar();criando=!criando;formulario()};
 const MENSAGENS={
   "auth/invalid-credential":"Usuário ou senha errados.",
   "auth/email-already-in-use":"Esse usuário já tem senha. Toque em “Já tenho senha”.",
@@ -61,17 +58,15 @@ $("#login").onsubmit=async e=>{
   e.preventDefault();if(ocupado)return;
   $("#erro").textContent="";
   const dizer=t=>$("#erro").textContent=t;
-  let user=auth.currentUser;
+  let user;
   const nome=$("#usuario").value.trim().toLowerCase(),senha=$("#senha").value;
-  if(!user){
-    if(!/^[a-z0-9_-]{3,20}$/.test(nome))return dizer("Usuário: de 3 a 20 letras ou números, sem espaço nem acento.");
-    if(senha.length<6)return dizer("A senha precisa de pelo menos 6 caracteres.");
-    if(criando&&senha!==$("#repete").value)return dizer("As senhas não são iguais.");
-  }
+  if(!/^[a-z0-9_-]{3,20}$/.test(nome))return dizer("Usuário: de 3 a 20 letras ou números, sem espaço nem acento.");
+  if(senha.length<6)return dizer("A senha precisa de pelo menos 6 caracteres.");
+  if(criando&&senha!==$("#repete").value)return dizer("As senhas não são iguais.");
   ocupado=botao.disabled=true;
-  const novo=!user&&criando;
+  const novo=criando;
   try{
-    if(!user)user=(await(novo?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,nome+DOMINIO,senha)).user;
+    user=(await(novo?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,nome+DOMINIO,senha)).user;
     const ficha=await getDoc(doc(db,"autorizados",nomeDe(user)));
     if(!ficha.exists()){
       // quem não está na lista não fica ocupando o nome

@@ -185,6 +185,8 @@ textarea{font:inherit;color:inherit;width:100%;background:#0006;border:1px solid
 }
 #campos{display:grid;gap:14px}
 .ordem .porta form .discreto{background:none;border:0;box-shadow:none;font:400 13px "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none;color:var(--mudo);text-decoration:underline;text-underline-offset:3px;padding:4px}
+/* cartas sempre alinhadas pelo topo, com ou sem posição preenchida */
+.carta{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 </style>
 </head>
 <body>
@@ -298,7 +300,8 @@ const salvar=()=>{};
 // preenchido pelo nuvem.js
 let gravar=async()=>{throw new Error("sem conexão")};
 const falhou=()=>alert("Não consegui salvar. Confira a internet e tente de novo.");
-const avatar=m=>m.foto?`<img class="foto" src="${esc(m.foto)}" alt="">`:`<div class="foto">${esc(m.nome.slice(-2))}</div>`;
+const iniciais=n=>n.match(/\d+$/)?.[0].slice(-2)??n.trim().split(/\s+/).slice(0,2).map(p=>[...p][0]).join("").toUpperCase();
+const avatar=m=>m.foto?`<img class="foto" src="${esc(m.foto)}" alt="">`:`<div class="foto">${esc(iniciais(m.nome))}</div>`;
 const desenharElenco=()=>$("#elenco").innerHTML=MEMBROS.map((m,i)=>`<button class="carta" data-i="${i}" style="--n:${i}"><span class="moldura">${avatar(m)}<span class="camisa">${i+1}</span></span><strong>${esc(m.nome)}</strong><small>${esc(m.pos)}</small></button>`).join("");
 function perfil(i){
   i=(i+MEMBROS.length)%MEMBROS.length;const m=MEMBROS[i];
